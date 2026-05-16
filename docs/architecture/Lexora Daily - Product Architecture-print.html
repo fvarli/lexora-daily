@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lexora Daily — Product UX Architecture</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" />
+
+<style>
+  :root {
+    --brand-600: #5B21B6;
+    --brand-700: #4C1D95;
+    --brand-50:  #F5F3FF;
+    --accent:    #06B6D4;
+    --paper:     #FBFAF8;
+    --ink:       #161318;
+    --mute:      #6B6770;
+    --soft:      #9A96A1;
+    --line:      rgba(22, 19, 24, 0.10);
+    --line-x:    rgba(22, 19, 24, 0.18);
+    --warn-bg:   #FEF3C7;
+    --warn-fg:   #92400E;
+    --good-bg:   #ECFDF5;
+    --good-fg:   #166534;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper); color: var(--ink);
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .serif {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-feature-settings: 'liga', 'kern';
+    letter-spacing: -0.02em;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* ─── HERO ─────────────────────────────────────────── */
+  .hero {
+    max-width: 1180px; margin: 0 auto;
+    padding: 64px 56px 24px;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(80% 60% at 88% 0%, rgba(6,182,212,0.06), transparent 60%),
+      radial-gradient(60% 60% at 10% 0%, rgba(91,33,182,0.06), transparent 60%);
+  }
+  .brandbar {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 56px;
+  }
+  .mark {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic; font-weight: 400;
+    font-size: 22px; letter-spacing: -0.025em;
+  }
+  .mark::after {
+    content: ''; display: inline-block;
+    width: 5px; height: 5px; border-radius: 3px;
+    background: var(--accent);
+    margin-left: 2px; transform: translateY(-12px);
+  }
+  .brandbar .eyebrow {
+    font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--mute); margin-left: 6px;
+  }
+  .brandbar .meta {
+    margin-left: auto; display: flex; gap: 18px;
+    font-size: 12px; color: var(--mute);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    letter-spacing: 0.04em;
+  }
+  .doc-eyebrow {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--brand-600);
+  }
+  h1.doc-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 400; font-style: normal;
+    font-size: 64px; line-height: 1.04;
+    letter-spacing: -0.03em;
+    margin: 16px 0 18px;
+    max-width: 18ch;
+  }
+  h1.doc-title em { font-style: italic; color: var(--brand-600); }
+  .doc-deck {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic; font-size: 22px;
+    color: var(--mute); line-height: 1.45;
+    max-width: 58ch; margin: 0 0 36px;
+  }
+  .deckline {
+    display: flex; flex-wrap: wrap; gap: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--mute);
+  }
+  .deckline strong { color: var(--ink); font-weight: 600; }
+
+  /* ─── LAYOUT ───────────────────────────────────────── */
+  .body-wrap {
+    max-width: 1180px; margin: 0 auto;
+    padding: 56px 56px 120px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 64px;
+    align-items: flex-start;
+  }
+  .toc {
+    position: sticky; top: 32px;
+    font-size: 13px;
+  }
+  .toc-label {
+    font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--soft);
+    margin-bottom: 14px;
+  }
+  .toc ol {
+    list-style: none; padding: 0; margin: 0;
+    counter-reset: toc;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .toc li { counter-increment: toc; }
+  .toc a {
+    display: flex; align-items: baseline; gap: 10px;
+    color: var(--mute); text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 120ms;
+  }
+  .toc a:hover { color: var(--ink); }
+  .toc a.active { color: var(--brand-600); }
+  .toc a .num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px; color: var(--soft);
+    width: 24px; flex-shrink: 0;
+  }
+  .toc a.active .num { color: var(--brand-600); }
+
+  .main { min-width: 0; max-width: 720px; }
+
+  /* ─── SECTIONS ─────────────────────────────────────── */
+  section.part {
+    padding: 72px 0;
+    border-top: 1px solid var(--line);
+  }
+  section.part:first-of-type { border-top: none; padding-top: 0; }
+
+  .part-eyebrow {
+    display: flex; align-items: baseline; gap: 14px;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--brand-600); font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .part-eyebrow .rule {
+    flex: 1; height: 1px; background: var(--line);
+    transform: translateY(-4px);
+  }
+  h2 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 400; font-size: 44px; line-height: 1.08;
+    letter-spacing: -0.028em;
+    margin: 0 0 12px; color: var(--ink);
+    max-width: 18ch;
+  }
+  h2 em { font-style: italic; color: var(--brand-600); }
+  .h2-deck {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic; font-size: 18px;
+    color: var(--mute); line-height: 1.5;
+    max-width: 58ch; margin: 0 0 36px;
+  }
+  h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600; font-size: 19px;
+    letter-spacing: -0.015em;
+    margin: 40px 0 12px;
+    color: var(--ink);
+  }
+  h4 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600; font-size: 13px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin: 24px 0 10px;
+    color: var(--brand-600);
+  }
+  p, li {
+    font-size: 16px; line-height: 1.65; color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  p { margin: 0 0 14px; max-width: 60ch; }
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  ul li, ol li { margin-bottom: 6px; max-width: 60ch; }
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+  a { color: var(--brand-600); text-decoration: none; border-bottom: 1px solid var(--line-x); }
+
+  blockquote {
+    margin: 24px 0;
+    padding: 4px 0 4px 22px;
+    border-left: 2px solid var(--brand-600);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic; font-size: 19px;
+    color: var(--ink); line-height: 1.45;
+  }
+
+  /* ─── DECISION CARDS ───────────────────────────────── */
+  .decisions {
+    display: grid; gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 18px; overflow: hidden;
+    margin: 24px 0 8px;
+  }
+  .decision {
+    background: var(--paper);
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 16px;
+  }
+  .decision .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--brand-600);
+    padding-top: 3px;
+    letter-spacing: 0.02em;
+  }
+  .decision .title {
+    font-weight: 600; font-size: 15.5px;
+    margin-bottom: 6px; color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .decision .body {
+    font-size: 14px; line-height: 1.6;
+    color: var(--mute);
+  }
+  .decision .body strong { color: var(--ink); font-weight: 600; }
+  .decision .verdict {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px;
+    margin-top: 10px;
+  }
+  .verdict.do  { background: var(--good-bg); color: var(--good-fg); }
+  .verdict.no  { background: #FEE2E2; color: #991B1B; }
+  .verdict.la  { background: var(--warn-bg); color: var(--warn-fg); }
+
+  /* ─── ARCHITECTURE MAP ─────────────────────────────── */
+  .ia {
+    margin: 32px 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+  }
+  .ia-row { display: flex; gap: 12px; }
+  .ia-tab {
+    flex: 1; min-width: 0;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    position: relative;
+  }
+  .ia-tab .tabhead {
+    font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--brand-600);
+    font-weight: 600;
+  }
+  .ia-tab .tabtitle {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 19px; font-style: italic;
+    margin: 6px 0 12px;
+    letter-spacing: -0.02em;
+  }
+  .ia-tab ul {
+    list-style: none; padding: 0; margin: 0;
+    font-size: 12.5px;
+  }
+  .ia-tab ul li {
+    padding: 5px 0;
+    border-top: 1px solid var(--line);
+    color: var(--mute);
+    line-height: 1.4;
+    max-width: none;
+    margin: 0;
+  }
+  .ia-tab ul li:first-child { border-top: none; }
+  .ia-tab ul li.modal::after {
+    content: 'modal';
+    margin-left: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; color: var(--soft);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-x); padding: 1px 5px;
+    border-radius: 3px; vertical-align: 1px;
+  }
+  .ia-overlay {
+    margin-top: 16px;
+    background: white;
+    border: 1px dashed var(--line-x);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 13px; color: var(--mute);
+    display: flex; gap: 24px; align-items: center;
+  }
+  .ia-overlay .ia-overlay-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  /* ─── TABLE ────────────────────────────────────────── */
+  .screens {
+    margin: 24px 0;
+    border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden;
+    background: white;
+  }
+  .screens-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 90px 130px;
+    border-top: 1px solid var(--line);
+  }
+  .screens-row:first-child {
+    border-top: none;
+    background: var(--paper);
+  }
+  .screens-row:first-child > div {
+    font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 600;
+    color: var(--mute);
+    padding: 12px 16px;
+  }
+  .screens-row > div {
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .screens-row .id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--brand-600);
+  }
+  .screens-row .nav {
+    font-size: 12px;
+    color: var(--mute);
+  }
+  .pill {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px; border-radius: 4px;
+    background: var(--brand-50); color: var(--brand-700);
+  }
+  .pill.post { background: #FFFBEB; color: var(--warn-fg); }
+
+  /* ─── RETENTION LOOP ───────────────────────────────── */
+  .loop {
+    margin: 28px 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 32px 28px;
+  }
+  .loop-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    position: relative;
+  }
+  .loop-node {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 16px 18px;
+    position: relative;
+  }
+  .loop-node .step {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.14em;
+    color: var(--brand-600); text-transform: uppercase;
+  }
+  .loop-node .label {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px; font-style: italic;
+    letter-spacing: -0.02em;
+    margin: 6px 0 8px;
+  }
+  .loop-node .desc {
+    font-size: 12px; line-height: 1.5; color: var(--mute);
+  }
+  .loop-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: var(--brand-600);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+  }
+  .loop-meta {
+    display: flex; gap: 12px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--mute);
+    font-style: italic;
+    font-family: 'Source Serif 4', Georgia, serif;
+  }
+
+  /* ─── CONVERSION LADDER ────────────────────────────── */
+  .ladder {
+    margin: 24px 0;
+    position: relative;
+    padding-left: 32px;
+  }
+  .ladder::before {
+    content: ''; position: absolute;
+    left: 11px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--line-x);
+  }
+  .rung {
+    position: relative;
+    padding: 14px 0 14px 0;
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    gap: 24px;
+    align-items: start;
+  }
+  .rung::before {
+    content: ''; position: absolute;
+    left: -27px; top: 22px;
+    width: 9px; height: 9px;
+    background: var(--paper); border: 2px solid var(--brand-600);
+    border-radius: 50%;
+  }
+  .rung.hard::before { border-color: #DC2626; }
+  .rung .what {
+    font-weight: 600; font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .rung .when { color: var(--mute); font-size: 13.5px; line-height: 1.55; }
+  .rung .trigger {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--brand-700);
+    background: var(--brand-50);
+    border-radius: 4px; padding: 4px 9px;
+    text-align: center;
+    letter-spacing: 0.04em;
+    align-self: start;
+  }
+  .rung.hard .trigger {
+    background: #FEE2E2; color: #991B1B;
+  }
+
+  /* ─── INTERACTION CARD ─────────────────────────────── */
+  .interactions { display: grid; gap: 16px; margin: 24px 0; }
+  .ix {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .ix .ix-head {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 8px;
+  }
+  .ix .ix-num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--brand-600); font-size: 12px;
+  }
+  .ix .ix-title {
+    font-weight: 600; font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .ix .ix-desc {
+    font-size: 13.5px; line-height: 1.55;
+    color: var(--mute);
+  }
+  .ix .ix-spec {
+    border-left: 1px solid var(--line);
+    padding-left: 22px;
+    font-size: 12.5px;
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+  }
+  .ix .ix-spec .k { color: var(--brand-600); }
+  .ix .ix-spec .v { color: var(--mute); }
+
+  /* ─── ROADMAP ──────────────────────────────────────── */
+  .roadmap {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin: 24px 0;
+  }
+  .road {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    background: white;
+  }
+  .road.mvp { border-color: var(--brand-600); }
+  .road .road-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .road .road-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic; font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .road .road-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 7px; border-radius: 4px;
+  }
+  .road.mvp .road-tag {
+    background: var(--brand-50); color: var(--brand-700);
+  }
+  .road.post .road-tag {
+    background: #FFFBEB; color: var(--warn-fg);
+  }
+  .road ul {
+    list-style: none; padding: 0; margin: 0;
+  }
+  .road ul li {
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--ink); line-height: 1.45;
+    display: flex; align-items: baseline; gap: 10px;
+    max-width: none;
+  }
+  .road ul li:first-child { border-top: none; }
+  .road ul li::before {
+    content: '';
+    flex-shrink: 0;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--brand-600);
+    transform: translateY(-3px);
+  }
+  .road.post ul li::before { background: var(--soft); }
+
+  /* ─── CALLOUT ──────────────────────────────────────── */
+  .callout {
+    margin: 24px 0;
+    padding: 20px 22px;
+    background: var(--brand-50);
+    border-left: 3px solid var(--brand-600);
+    border-radius: 0 12px 12px 0;
+  }
+  .callout-label {
+    font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--brand-600);
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .callout p {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic; font-size: 17px;
+    color: var(--ink); line-height: 1.5;
+    margin: 0; max-width: none;
+  }
+
+  /* footer */
+  footer.foot {
+    max-width: 1180px; margin: 0 auto;
+    padding: 40px 56px 64px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--mute);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 1080px) {
+    .hero { padding: 40px 24px 24px; }
+    .body-wrap { padding: 32px 24px 80px; grid-template-columns: 1fr; gap: 32px; }
+    .toc { position: static; }
+    h1.doc-title { font-size: 44px; }
+    h2 { font-size: 32px; }
+    .ia-row { flex-direction: column; }
+    .loop-grid { grid-template-columns: 1fr 1fr; }
+    .ix { grid-template-columns: 1fr; }
+    .ix .ix-spec { border-left: none; padding-left: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+    .roadmap { grid-template-columns: 1fr; }
+    .screens-row { grid-template-columns: 100px 1fr; }
+    .screens-row > div:nth-child(3),
+    .screens-row > div:nth-child(4) { display: none; }
+    footer.foot { padding: 28px 24px 48px; flex-direction: column; gap: 8px; }
+  }
+
+  /* ─── PRINT ────────────────────────────────────────── */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 16mm;
+    }
+    html, body {
+      background: white !important;
+      color: var(--ink) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Drop the sticky TOC and footer chrome — printed doc reads as a
+       linear paper. We keep the hero, then move straight into sections. */
+    .toc { display: none !important; }
+    .body-wrap {
+      display: block !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .main {
+      max-width: none !important;
+      min-width: 0 !important;
+    }
+
+    /* Hero: keep but slim, never split */
+    .hero {
+      max-width: none !important;
+      padding: 0 0 24px !important;
+      margin: 0 0 24px !important;
+      background: none !important;
+      break-after: page;
+      break-inside: avoid;
+    }
+    h1.doc-title { font-size: 44px !important; }
+    .doc-deck { font-size: 17px !important; }
+
+    /* Each Part starts on a fresh page */
+    section.part {
+      padding: 0 0 24px !important;
+      border-top: none !important;
+      break-before: page;
+    }
+    section.part:first-of-type { break-before: auto; }
+
+    /* Headings ride with the content beneath them */
+    h2, h3, h4, .part-eyebrow { break-after: avoid; }
+    h2 { font-size: 32px !important; max-width: none !important; }
+    .h2-deck { font-size: 16px !important; max-width: 70ch !important; }
+    p, li { font-size: 13.5px !important; line-height: 1.55 !important; max-width: none !important; }
+
+    /* Cards / blocks should never split mid-element */
+    .decision,
+    .ia,
+    .ia-tab,
+    .ix,
+    .loop-node,
+    .rung,
+    .road,
+    .callout,
+    blockquote,
+    .screens-row { break-inside: avoid; }
+
+    /* IA map: keep its 4-column row on one page */
+    .ia { padding: 16px !important; }
+    .ia-row { display: flex !important; gap: 8px !important; }
+    .ia-tab { flex: 1 !important; min-width: 0 !important; }
+    .ia-tab .tabtitle { font-size: 16px !important; }
+    .ia-tab ul li { font-size: 11px !important; padding: 3px 0 !important; }
+
+    /* Interaction cards: two-up stays two-up in print */
+    .ix { grid-template-columns: 1fr 1fr !important; gap: 18px !important; }
+    .ix .ix-spec { border-left: 1px solid var(--line) !important; padding-left: 16px !important; padding-top: 0 !important; border-top: none !important; }
+
+    /* Retention loop: keep the 4 nodes on one row */
+    .loop-grid { grid-template-columns: repeat(4, 1fr) !important; }
+
+    /* Roadmap: keep two columns */
+    .roadmap { grid-template-columns: 1fr 1fr !important; }
+
+    /* Screen table: show all columns */
+    .screens-row { grid-template-columns: 110px 1fr 90px 110px !important; }
+    .screens-row > div { display: block !important; padding: 8px 12px !important; font-size: 12px !important; }
+    .screens-row:first-child > div { padding: 8px 12px !important; }
+
+    /* Tame the colored hero halos */
+    .hero { box-shadow: none !important; }
+
+    /* Footer: print once at end */
+    footer.foot {
+      padding: 16px 0 0 !important;
+      max-width: none !important;
+      border-top: 1px solid var(--line) !important;
+      break-inside: avoid;
+    }
+
+    /* Anchor link styling — strip underlines for print */
+    a { color: var(--ink) !important; border-bottom: none !important; }
+
+    /* The brand dot relied on a transform — ensure it still prints */
+    .mark::after { background: var(--accent) !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brandbar">
+    <div class="mark">Lexora</div>
+    <div class="eyebrow">Daily</div>
+    <div class="meta">
+      <span>v1.0 · May 2026</span>
+      <span>Product Architecture</span>
+    </div>
+  </div>
+
+  <div class="doc-eyebrow">Internal · Design + Product brief</div>
+  <h1 class="doc-title">The core product, <em>after</em> onboarding.</h1>
+  <p class="doc-deck">
+    Lexora Daily is not an article reader. It is a daily reading habit, with vocabulary as a side-effect. This document defines the operating principles, screen architecture, retention loop and guest-conversion ladder for v1 — the surface our adult readers see every day for the next twelve months.
+  </p>
+  <div class="deckline">
+    <span><strong>Audience</strong> · Adults 22–45 · TR→EN/ES · EN→ES</span>
+    <span><strong>Platform</strong> · Flutter mobile, Next.js web later</span>
+    <span><strong>Monetisation</strong> · Ad-supported · No paywall in MVP</span>
+  </div>
+</header>
+
+<div class="body-wrap">
+
+  <!-- ───────────────────── TOC ───────────────────── -->
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><a href="#principles"><span class="num">00</span>Operating principles</a></li>
+      <li><a href="#part1"><span class="num">01</span>Product strategy</a></li>
+      <li><a href="#part2"><span class="num">02</span>UX architecture</a></li>
+      <li><a href="#part3"><span class="num">03</span>Screen list</a></li>
+      <li><a href="#part4"><span class="num">04</span>Interaction patterns</a></li>
+      <li><a href="#part5"><span class="num">05</span>Retention mechanics</a></li>
+      <li><a href="#part6"><span class="num">06</span>Guest conversion</a></li>
+      <li><a href="#roadmap"><span class="num">07</span>MVP vs post-MVP</a></li>
+    </ol>
+  </nav>
+
+  <main class="main">
+
+    <!-- ───── 00 PRINCIPLES ───── -->
+    <section class="part" id="principles">
+      <div class="part-eyebrow"><span>Foreword</span><span class="rule"></span><span>00</span></div>
+      <h2>Five operating <em>principles</em></h2>
+      <p class="h2-deck">Decisions in the rest of this document descend from these. Reread them when in doubt.</p>
+
+      <h4>01 · Reading is the verb</h4>
+      <p>The verb of Lexora Daily is <strong>read</strong>, not <em>practice</em>. Every surface is one tap from an article. Vocabulary, review, streaks, and stats are downstream — they exist because reading happens, not the other way around.</p>
+
+      <h4>02 · One decision per screen</h4>
+      <p>Editorial UI breathes. Each screen has a single primary action and at most two secondary affordances. Toolbars, multi-tab dashboards, and "everything-on-home" patterns belong to other products.</p>
+
+      <h4>03 · Subtle, not silent</h4>
+      <p>Premium does not mean unmotivating. We use streaks, counters and milestone badges — but rendered as quiet numerals and engraved marks, never as cartoon mascots, confetti, or coin animations.</p>
+
+      <h4>04 · Guest mode is a real product</h4>
+      <p>A guest can do almost everything a registered user can. The account exists to <em>save</em> what's already happening — streaks, words, history — not to gate behaviour. Account walls are conversion theatre.</p>
+
+      <h4>05 · Implementation-realistic</h4>
+      <p>Every pattern in this doc maps to Flutter widgets that exist today: <code class="mono">CustomScrollView</code>, <code class="mono">Hero</code>, <code class="mono">PageView</code>, <code class="mono">DraggableScrollableSheet</code>. No bespoke physics, no WebGL, no animation we can't ship in two weeks.</p>
+    </section>
+
+    <!-- ───── 01 STRATEGY ───── -->
+    <section class="part" id="part1">
+      <div class="part-eyebrow"><span>Part one</span><span class="rule"></span><span>01</span></div>
+      <h2>Product strategy <em>decisions</em></h2>
+      <p class="h2-deck">Ten decisions we are making now so we can stop relitigating them in design reviews.</p>
+
+      <div class="decisions">
+
+        <div class="decision">
+          <div class="num">01</div>
+          <div>
+            <div class="title">Home is "Today's edition", not a dashboard</div>
+            <div class="body">Home opens to a single hero article (the day's curated read) plus a continue-reading card if applicable, a 5-card vocab review, and a thin row of three recommended articles. <strong>Not</strong> a feed. <strong>Not</strong> a course progress bar. Premium magazine, not Duolingo tree.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">02</div>
+          <div>
+            <div class="title">No XP, no coins, no leagues</div>
+            <div class="body">We track three things visibly: <strong>days read</strong> (streak), <strong>words mastered</strong>, <strong>minutes read this week</strong>. Everything else (articles completed, level progress) is in Progress, not pushed at the user. No competitive ranking — adults don't need to outrank strangers.</div>
+            <span class="verdict no">Reject</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">03</div>
+          <div>
+            <div class="title">Spaced repetition is SM-2 lite, three buttons</div>
+            <div class="body">"Forgot · Hard · Got it". Daily review = up to 10 cards, surfaced on Home as a quiet row. Vocab tab is the library + filter + search; review is the action. Long-term we'll move to FSRS, but SM-2 ships in MVP because it's well-understood and trivially debuggable.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">04</div>
+          <div>
+            <div class="title">Streak forgiveness, not streak rage</div>
+            <div class="body">Miss a day and you don't lose the streak immediately — there's a one-day grace period, and once a week the user can "rest" the streak from Settings. Streaks are about habits, not punishment. We will not use red flames or shake-warning anims.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">05</div>
+          <div>
+            <div class="title">Tap-word translation is the primary interaction</div>
+            <div class="body">Tap any word → bottom card with definition in native language, part-of-speech, one example, save / hear buttons. Tap sentence (icon in reader toolbar) → full sentence translation. Long-press → context menu (copy, highlight). Everything else is post-MVP.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">06</div>
+          <div>
+            <div class="title">Audio is "Listen along", optional</div>
+            <div class="body">Each article ships with synced TTS (OS-native in MVP, server-rendered post-MVP). Play button in reader header; sentence-level highlight follows playback. Not autoplay. Not the primary mode. Optional companion.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">07</div>
+          <div>
+            <div class="title">One notification per day, maximum</div>
+            <div class="body">User picks a daily reading time during onboarding. We send <strong>one</strong> push: either "Today's edition is ready" (default) or, if missed, an 8pm "Read 4 minutes to keep your streak" nudge. No re-engagement spam. No "we miss you" guilt.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">08</div>
+          <div>
+            <div class="title">Discovery is curated, not algorithmic</div>
+            <div class="body">A small editorial team (or LLM-assisted pipeline reviewed by humans) selects daily articles per level + language. The library is browsable by topic and level. No infinite feed. No personalised algorithm before we have 50k MAU — the editorial signal is what makes us premium.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">09</div>
+          <div>
+            <div class="title">Guest gets 95% of the product</div>
+            <div class="body">Guests can read everything, tap any word, save up to <strong>50</strong> words, take any review session, and see today's progress. They cannot: sync across devices, see history older than 7 days, export, customise reading goals beyond defaults. Signup happens when value > friction — see Part 6.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="num">10</div>
+          <div>
+            <div class="title">Ads are between sessions, never in the reader</div>
+            <div class="body">Ads (full-screen native, max 5s skip) appear after article completion + on app open every 3rd session. Never inside an article. Never in vocab review. Never on the streak screen. This is non-negotiable for the premium positioning.</div>
+            <span class="verdict do">Ship · MVP</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">North-star metric</div>
+        <p>D30 retention of guest cohort. Everything below this line either grows that number or earns its place.</p>
+      </div>
+    </section>
+
+    <!-- ───── 02 ARCHITECTURE ───── -->
+    <section class="part" id="part2">
+      <div class="part-eyebrow"><span>Part two</span><span class="rule"></span><span>02</span></div>
+      <h2>UX architecture <em>map</em></h2>
+      <p class="h2-deck">Bottom tab bar with four destinations. Reader and overlays float above the tabs. Onboarding lives outside the architecture and is never re-entered.</p>
+
+      <div class="ia">
+        <div class="ia-row">
+          <div class="ia-tab">
+            <div class="tabhead">01 · Home</div>
+            <div class="tabtitle">Today</div>
+            <ul>
+              <li>Hero · today's edition</li>
+              <li>Continue reading</li>
+              <li>Vocab review (5 cards)</li>
+              <li>Picked for you (3)</li>
+              <li>Streak strip</li>
+              <li class="modal">Article preview</li>
+            </ul>
+          </div>
+          <div class="ia-tab">
+            <div class="tabhead">02 · Vocabulary</div>
+            <div class="tabtitle">Words</div>
+            <ul>
+              <li>Review tab · queue</li>
+              <li>Library tab · all words</li>
+              <li>Filter · learning / mastered</li>
+              <li>Sort · recent / due / a–z</li>
+              <li>Word detail</li>
+              <li class="modal">Review session</li>
+            </ul>
+          </div>
+          <div class="ia-tab">
+            <div class="tabhead">03 · Progress</div>
+            <div class="tabtitle">You</div>
+            <ul>
+              <li>Streak calendar</li>
+              <li>This week · minutes</li>
+              <li>Words mastered</li>
+              <li>Level history</li>
+              <li>Milestones</li>
+              <li class="modal">Milestone earned</li>
+            </ul>
+          </div>
+          <div class="ia-tab">
+            <div class="tabhead">04 · Profile</div>
+            <div class="tabtitle">Settings</div>
+            <ul>
+              <li>Account · sign in/up</li>
+              <li>Languages · pair, level</li>
+              <li>Daily goal · time, reminder</li>
+              <li>Reading prefs · font, audio</li>
+              <li>Notifications</li>
+              <li>About · legal · support</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ia-overlay">
+          <div class="ia-overlay-label">Floating</div>
+          <div><strong>Reader</strong> (full-screen, modal route) · <strong>Word card</strong> (bottom sheet) · <strong>Review session</strong> (full-screen modal) · <strong>Audio mini-player</strong> (pinned above tab bar when active)</div>
+        </div>
+      </div>
+
+      <h3>Reader hierarchy</h3>
+      <p>The reader is a route, not a tab. Opening any article pushes a full-screen route on top of the current tab. Closing returns to the same tab in the same scroll position. The reader exposes its own bottom toolbar: <strong>Aa</strong> (font + theme), <strong>▶</strong> (audio), <strong>🗂</strong> (saved words for this article), <strong>⋯</strong> (translate sentence, report).</p>
+
+      <h3>Vocabulary subtree</h3>
+      <p>Vocabulary has two tabs at the top: <strong>Review</strong> (default if there's a queue) and <strong>Library</strong>. A persistent <em>Start review</em> CTA at the bottom of Review opens the session modal. Library uses a sectioned list grouped by status — Learning, Reviewing, Mastered — with filter chips above.</p>
+    </section>
+
+    <!-- ───── 03 SCREENS ───── -->
+    <section class="part" id="part3">
+      <div class="part-eyebrow"><span>Part three</span><span class="rule"></span><span>03</span></div>
+      <h2>Screen <em>inventory</em></h2>
+      <p class="h2-deck">Every screen in the core product. Tagged for MVP vs post-MVP and pinned to the tab that owns it.</p>
+
+      <div class="screens">
+        <div class="screens-row">
+          <div>Route</div><div>Screen</div><div>Tab</div><div>Phase</div>
+        </div>
+
+        <div class="screens-row">
+          <div class="id">/home</div>
+          <div>Today's edition — hero + continue + review row + recs</div>
+          <div class="nav">Home</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/home/library</div>
+          <div>Article library — by topic / level / language</div>
+          <div class="nav">Home</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/home/article/:id</div>
+          <div>Article preview — cover, level, minutes, save, start</div>
+          <div class="nav">Home → modal</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/reader/:id</div>
+          <div>Reader — tap-word, sentence translate, audio, progress</div>
+          <div class="nav">Modal route</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/reader/:id/end</div>
+          <div>Article complete — quick recap + 3 saved words + share</div>
+          <div class="nav">Modal route</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/vocab/review</div>
+          <div>Review queue — due today, start session</div>
+          <div class="nav">Vocabulary</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/vocab/library</div>
+          <div>All words — filter by status, sort, search</div>
+          <div class="nav">Vocabulary</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/vocab/session</div>
+          <div>Review session — card flip, "Forgot / Hard / Got it"</div>
+          <div class="nav">Modal route</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/vocab/word/:id</div>
+          <div>Word detail — definition, examples, audio, history</div>
+          <div class="nav">Vocabulary</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/progress</div>
+          <div>Streak calendar + week stats + milestones</div>
+          <div class="nav">Progress</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/progress/milestone/:id</div>
+          <div>Milestone earned — quiet celebration screen</div>
+          <div class="nav">Progress → modal</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/profile</div>
+          <div>Profile root — account state, settings entry points</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/profile/languages</div>
+          <div>Languages + level — switch pair, change CEFR</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/profile/goal</div>
+          <div>Daily goal + reminder time</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/profile/reading</div>
+          <div>Reading preferences — font size, theme, audio voice</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/profile/notifications</div>
+          <div>Notification settings — opt in/out per type</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/profile/account</div>
+          <div>Account — signup / login from guest, sign out, delete</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/auth/save-progress</div>
+          <div>Conversion modal — "Save your streak" trigger</div>
+          <div class="nav">Modal route</div>
+          <div><span class="pill">MVP</span></div>
+        </div>
+
+        <!-- post-MVP -->
+        <div class="screens-row">
+          <div class="id">/home/search</div>
+          <div>Full-text search across library</div>
+          <div class="nav">Home</div>
+          <div><span class="pill post">Post-MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/social/friends</div>
+          <div>Friends · share streaks, send articles</div>
+          <div class="nav">Profile</div>
+          <div><span class="pill post">Post-MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/listening</div>
+          <div>Listening mode — audio-first article catalogue</div>
+          <div class="nav">Home</div>
+          <div><span class="pill post">Post-MVP</span></div>
+        </div>
+        <div class="screens-row">
+          <div class="id">/vocab/quiz</div>
+          <div>Multi-choice quiz mode for review</div>
+          <div class="nav">Vocabulary</div>
+          <div><span class="pill post">Post-MVP</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───── 04 INTERACTIONS ───── -->
+    <section class="part" id="part4">
+      <div class="part-eyebrow"><span>Part four</span><span class="rule"></span><span>04</span></div>
+      <h2>Interaction <em>patterns</em></h2>
+      <p class="h2-deck">The six gestures and micro-flows that define what Lexora <em>feels</em> like. Every other interaction is a derivative.</p>
+
+      <div class="interactions">
+
+        <div class="ix">
+          <div>
+            <div class="ix-head"><span class="ix-num">IX-01</span><span class="ix-title">Tap a word</span></div>
+            <p class="ix-desc">Single tap on any word in the article opens a bottom sheet (40% height) with the word, part-of-speech, definition in the user's native language, one usage example, and primary actions. The sheet does not push the article — it overlays.</p>
+          </div>
+          <div class="ix-spec">
+            <div><span class="k">trigger</span> · <span class="v">tap word</span></div>
+            <div><span class="k">surface</span> · <span class="v">bottom sheet, 40%</span></div>
+            <div><span class="k">content</span> · <span class="v">word · pos · def · ex</span></div>
+            <div><span class="k">actions</span> · <span class="v">Save · Hear · Examples</span></div>
+            <div><span class="k">dismiss</span> · <span class="v">tap outside / down-swipe</span></div>
+            <div><span class="k">flutter</span> · <span class="v">DraggableScrollableSheet</span></div>
+          </div>
+        </div>
+
+        <div class="ix">
+          <div>
+            <div class="ix-head"><span class="ix-num">IX-02</span><span class="ix-title">Translate a sentence</span></div>
+            <p class="ix-desc">Toolbar icon in reader → toggles sentence-translate mode. Tapping any sentence dims the page and slides up its translation below the original. Tap again to dismiss. Mode persists for the article session, off by default.</p>
+          </div>
+          <div class="ix-spec">
+            <div><span class="k">trigger</span> · <span class="v">toolbar · sentence-tap</span></div>
+            <div><span class="k">surface</span> · <span class="v">inline below sentence</span></div>
+            <div><span class="k">content</span> · <span class="v">native-language translation</span></div>
+            <div><span class="k">latency</span> · <span class="v">&lt;300ms · pre-cache on open</span></div>
+          </div>
+        </div>
+
+        <div class="ix">
+          <div>
+            <div class="ix-head"><span class="ix-num">IX-03</span><span class="ix-title">Save → Learning → Mastered</span></div>
+            <p class="ix-desc">Tapping <em>Save</em> on a word card promotes it to "Learning". After 3 successful reviews it becomes "Reviewing". After 7 (with FSRS-quality intervals) it becomes "Mastered". A small status pip on the word card communicates state without language.</p>
+          </div>
+          <div class="ix-spec">
+            <div><span class="k">states</span> · <span class="v">new · learning · reviewing · mastered</span></div>
+            <div><span class="k">promote</span> · <span class="v">3 / 7 successful reviews</span></div>
+            <div><span class="k">demote</span> · <span class="v">"Forgot" on mastered → learning</span></div>
+            <div><span class="k">algo</span> · <span class="v">SM-2 lite (MVP) → FSRS</span></div>
+          </div>
+        </div>
+
+        <div class="ix">
+          <div>
+            <div class="ix-head"><span class="ix-num">IX-04</span><span class="ix-title">Listen along</span></div>
+            <p class="ix-desc">Play button in reader header starts TTS for the article. The currently spoken sentence is softly underlined; auto-scroll keeps it in the upper third. User can tap any sentence to seek. Mini-player floats above the tab bar after the user backgrounds the reader, allowing continued listening from Home.</p>
+          </div>
+          <div class="ix-spec">
+            <div><span class="k">engine</span> · <span class="v">flutter_tts (MVP) → server</span></div>
+            <div><span class="k">speed</span> · <span class="v">0.7× · 0.85× · 1.0× · 1.2×</span></div>
+            <div><span class="k">scrub</span> · <span class="v">sentence-level only</span></div>
+            <div><span class="k">background</span> · <span class="v">mini-player + lock-screen ctrl</span></div>
+          </div>
+        </div>
+
+        <div class="ix">
+          <div>
+            <div class="ix-head"><span class="ix-num">IX-05</span><span class="ix-title">Review session</span></div>
+            <p class="ix-desc">Modal route. Card shows the word in target language; tap to flip to definition + example. Three buttons below: <strong>Forgot · Hard · Got it</strong>. Session ends at 10 cards or empty queue with a calm summary screen (no XP banner, just "8 reviewed · 1 new mastered").</p>
+          </div>
+          <div class="ix-spec">
+            <div><span class="k">target</span> · <span class="v">10 cards / session</span></div>
+            <div><span class="k">grade</span> · <span class="v">3-button (Forgot/Hard/Got it)</span></div>
+            <div><span class="k">interval</span> · <span class="v">SM-2 — 1d · 3d · 7d · 16d · 35d…</span></div>
+            <div><span class="k">summary</span> · <span class="v">prose, not stats slop</span></div>
+          </div>
+        </div>
+
+        <div class="ix">
+          <div>
+            <div class="ix-head"><span class="ix-num">IX-06</span><span class="ix-title">End-of-article handoff</span></div>
+            <p class="ix-desc">Finishing an article doesn't dump the user back to Home. It opens a brief "you read this" sheet with: 1 line of prose acknowledging the read, 3 saved-word chips with quick-add-to-review, "Read tomorrow's edition" preview if available, share. <em>This is our highest-value retention moment.</em></p>
+          </div>
+          <div class="ix-spec">
+            <div><span class="k">trigger</span> · <span class="v">scroll-to-end of article</span></div>
+            <div><span class="k">cta primary</span> · <span class="v">Add 3 words to review</span></div>
+            <div><span class="k">cta secondary</span> · <span class="v">Read tomorrow first</span></div>
+            <div><span class="k">ad slot</span> · <span class="v">after dismiss, never inline</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <h3>Gesture vocabulary</h3>
+      <p>We use a tight, consistent set: <strong>single tap</strong> = open / select, <strong>long-press</strong> = secondary menu (copy, highlight, report), <strong>swipe-down</strong> = dismiss sheet, <strong>edge-swipe</strong> = back. No swipe-card-to-grade (it's faster but error-prone for reviews), no shake gestures, no pull-to-refresh on Home (the day's edition is the day's edition).</p>
+    </section>
+
+    <!-- ───── 05 RETENTION ───── -->
+    <section class="part" id="part5">
+      <div class="part-eyebrow"><span>Part five</span><span class="rule"></span><span>05</span></div>
+      <h2>Retention <em>mechanics</em></h2>
+      <p class="h2-deck">The daily loop. Every product moment serves this circle. If a feature doesn't strengthen one of these four arcs, it doesn't ship.</p>
+
+      <div class="loop">
+        <div class="loop-grid">
+          <div class="loop-node">
+            <div class="step">Step 01 · Trigger</div>
+            <div class="label">Reminder</div>
+            <div class="desc">One push at chosen reading time. Editorial copy referencing today's title. No emoji, no exclamation marks.</div>
+          </div>
+          <div class="loop-node">
+            <div class="step">Step 02 · Action</div>
+            <div class="label">Read</div>
+            <div class="desc">Hero opens to today's edition. Tap any word for translation. Audio optional. Average 5–10 minute session.</div>
+          </div>
+          <div class="loop-node">
+            <div class="step">Step 03 · Investment</div>
+            <div class="label">Save</div>
+            <div class="desc">End-of-article: 3 saved-word chips with one-tap promote-to-review. Investment creates ownership.</div>
+          </div>
+          <div class="loop-node">
+            <div class="step">Step 04 · Reward</div>
+            <div class="label">Streak</div>
+            <div class="desc">Quiet streak strip increments. Once a week, a milestone screen acknowledges a meaningful threshold.</div>
+          </div>
+        </div>
+
+        <div class="loop-meta">
+          <span>→ Loop closes with the next day's reminder.</span>
+          <span>Target cadence — 1 loop per day, 5+ minutes.</span>
+        </div>
+      </div>
+
+      <h3>Notification rules</h3>
+      <ul>
+        <li><strong>Daily edition push</strong> at user's chosen time. Default: 8:00 local. Title is today's article title, not generic.</li>
+        <li><strong>Streak-risk push</strong> at 20:00 local, only if user has not opened the app that day <em>and</em> their streak ≥ 3. Cap: 1× per missed-day window.</li>
+        <li><strong>Review-ready push</strong> only if review queue ≥ 15 cards and user hasn't reviewed in 48h. Once.</li>
+        <li><strong>Never:</strong> "We miss you" / "Come back" / new-content marketing pushes. These break trust.</li>
+      </ul>
+
+      <h3>Streak design</h3>
+      <p>The streak number itself is small typography in Home's strip and a calendar grid in Progress. Missing a day enters a 24-hour grace window — the calendar shows the day in a dotted outline, not red. After 24h with no read, the streak resets to 1. Once per week (free, no surface) the user can use a "rest day" from Settings to forgive a planned miss. Power-users love this. Casual users feel forgiven.</p>
+
+      <h3>Milestone moments</h3>
+      <p>We acknowledge five milestones in MVP: 7-day streak, 30-day streak, 100-day streak, 50 words mastered, 500 words mastered. Each opens a quiet full-screen card with a serif headline and a single line of copy. No animation beyond a slow fade-in. No share-prompt unless the user reaches 100 days (when sharing finally feels earned).</p>
+    </section>
+
+    <!-- ───── 06 GUEST CONVERSION ───── -->
+    <section class="part" id="part6">
+      <div class="part-eyebrow"><span>Part six</span><span class="rule"></span><span>06</span></div>
+      <h2>Guest <em>conversion</em></h2>
+      <p class="h2-deck">A ladder, not a wall. Each rung is a moment where signup creates obvious value. Below this, every "create an account" prompt is friction we are throwing away.</p>
+
+      <h3>What guests can do</h3>
+      <ul>
+        <li>Read any article in the library, every day.</li>
+        <li>Tap any word, translate any sentence.</li>
+        <li>Save up to <strong>50</strong> words to vocabulary.</li>
+        <li>Run review sessions on saved words.</li>
+        <li>See today's progress and current streak.</li>
+        <li>Adjust reading goal, font size, audio voice.</li>
+      </ul>
+
+      <h3>What guests cannot do</h3>
+      <ul>
+        <li>Sync across devices (guest data lives in local storage only).</li>
+        <li>See history older than <strong>7 days</strong> in Progress.</li>
+        <li>Save more than 50 words.</li>
+        <li>Export vocabulary or reading history.</li>
+        <li>Use cross-device "continue reading".</li>
+      </ul>
+
+      <h3>The conversion ladder</h3>
+      <p class="h2-deck" style="font-size: 16px; max-width: 56ch;">Six rungs, ordered by intent. The first time a user crosses one, we show a contextual signup sheet. Dismissed sheets do not re-show for 7 days for the same trigger.</p>
+
+      <div class="ladder">
+
+        <div class="rung">
+          <div>
+            <div class="what">Read your first 3 articles</div>
+            <div class="when">After the third article-complete screen, gentle sheet: "Save your streak — your reading history syncs to any device." Skippable.</div>
+          </div>
+          <div class="trigger">trigger · articles == 3</div>
+        </div>
+
+        <div class="rung">
+          <div>
+            <div class="what">First milestone (7-day streak)</div>
+            <div class="when">The milestone screen itself includes a single line: "Sign in to make sure tomorrow's streak survives a phone change." Inline, not modal.</div>
+          </div>
+          <div class="trigger">trigger · streak == 7</div>
+        </div>
+
+        <div class="rung">
+          <div>
+            <div class="what">10th word saved</div>
+            <div class="when">After the 10th save: "Your vocabulary is growing. Sign in to keep it forever." Bottom sheet on the next Home open, not interrupting the save itself.</div>
+          </div>
+          <div class="trigger">trigger · words_saved == 10</div>
+        </div>
+
+        <div class="rung hard">
+          <div>
+            <div class="what">Approaching the 50-word cap</div>
+            <div class="when">At save #45: an inline strip in Vocabulary "5 spots left — sign in for unlimited." At #50: blocking dialog. <em>This is the only hard wall</em> in MVP, and it's months in.</div>
+          </div>
+          <div class="trigger">trigger · words_saved == 50</div>
+        </div>
+
+        <div class="rung">
+          <div>
+            <div class="what">User wants something off-device</div>
+            <div class="when">Trying to view Progress >7 days, or tapping "Export" / "Share my words" / "Continue on web" — each surfaces a contextual sheet with the specific benefit, not a generic signup wall.</div>
+          </div>
+          <div class="trigger">trigger · contextual</div>
+        </div>
+
+        <div class="rung">
+          <div>
+            <div class="what">App-store rating prompt path</div>
+            <div class="when">If user gives 5 stars to in-app rating after a milestone, we ask: "Want this to follow you to your next phone? Make an account." Highest-converting moment in similar products.</div>
+          </div>
+          <div class="trigger">trigger · rating == 5</div>
+        </div>
+
+      </div>
+
+      <h3>Anti-patterns we will avoid</h3>
+      <ul>
+        <li><strong>App-open gate.</strong> No "Sign up to read your first article."</li>
+        <li><strong>Reading interrupt.</strong> No mid-article signup overlays. Ever.</li>
+        <li><strong>Dark patterns.</strong> "Skip" never smaller than "Sign up". No checkbox to opt out of marketing emails buried in T&Cs.</li>
+        <li><strong>Email-required guests.</strong> Guests are local-only — no email collected for "preview" accounts.</li>
+      </ul>
+
+      <blockquote>
+        Every account a guest creates should feel like the user's idea, not ours. The number to optimise is <em>signup voluntariness</em>, not signup count.
+      </blockquote>
+    </section>
+
+    <!-- ───── 07 ROADMAP ───── -->
+    <section class="part" id="roadmap">
+      <div class="part-eyebrow"><span>Part seven</span><span class="rule"></span><span>07</span></div>
+      <h2>MVP <em>vs</em> post-MVP</h2>
+      <p class="h2-deck">A clear line so the team stops debating "should this be in v1." If it's on the right, it's not.</p>
+
+      <div class="roadmap">
+        <div class="road mvp">
+          <div class="road-head">
+            <div class="road-title">Must ship · MVP</div>
+            <span class="road-tag">v1 — Q3 2026</span>
+          </div>
+          <ul>
+            <li>Daily edition + library, levelled and topic-filtered</li>
+            <li>Reader with tap-word + sentence translation</li>
+            <li>Save-word with status states (learning → mastered)</li>
+            <li>SM-2 review with 3-button grading</li>
+            <li>Streak with grace window + weekly rest day</li>
+            <li>Listen-along TTS via flutter_tts</li>
+            <li>Progress: streak calendar, weekly minutes, mastered count</li>
+            <li>Five milestones with quiet acknowledgement</li>
+            <li>Guest mode end-to-end with 50-word soft cap</li>
+            <li>Six-rung conversion ladder</li>
+            <li>One daily push notification, two opt-outs</li>
+            <li>Inter-session ads (5s skip) — never inline</li>
+          </ul>
+        </div>
+        <div class="road post">
+          <div class="road-head">
+            <div class="road-title">Earned later · post-MVP</div>
+            <span class="road-tag">v1.x → v2</span>
+          </div>
+          <ul>
+            <li>Full-text article search</li>
+            <li>Personalised recommendations (vs editorial-only)</li>
+            <li>FSRS replacing SM-2</li>
+            <li>Quiz mode for vocabulary review</li>
+            <li>Grammar explainer (long-press on phrase)</li>
+            <li>Server-rendered TTS with multiple voices</li>
+            <li>Listening-mode catalogue (audio-first reads)</li>
+            <li>Friends, shared streaks, sent-articles</li>
+            <li>Subscription tier (cosmetic only at first)</li>
+            <li>Offline downloads</li>
+            <li>Widget — today's article + streak on home screen</li>
+            <li>Web platform (Next.js SSR, shared APIs)</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>What we are explicitly <em>not</em> building</h3>
+      <ul>
+        <li><strong>Leaderboards or leagues.</strong> Adults learning languages don't want public competition.</li>
+        <li><strong>Hearts / lives system.</strong> Punishing wrong answers makes review feel like a test, not study.</li>
+        <li><strong>Mascot or character.</strong> No owl. No bear. No anthropomorphic anything.</li>
+        <li><strong>Speaking exercises in v1.</strong> Speech recognition for self-evaluation is its own product and won't earn its place until reading is solved.</li>
+        <li><strong>"AI tutor" chat.</strong> Maybe a v3 feature. Until then, it dilutes the reading-first positioning.</li>
+      </ul>
+    </section>
+
+    <!-- closing -->
+    <section class="part" style="padding-bottom: 0;">
+      <div class="part-eyebrow"><span>Coda</span><span class="rule"></span><span>·</span></div>
+      <h2 style="max-width: 22ch;">If we get one thing right, it should be <em>this</em>.</h2>
+      <p>
+        An adult reader opens Lexora at 7:42 in the morning, before coffee. Today's edition is five minutes long, in a language they're still learning, on a topic they care about. They tap two words. They finish. They look up. The streak ticks to 12. They go back to their day.
+      </p>
+      <p>
+        Nothing about this moment looks like a language app. That is the point.
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>Lexora Daily · Product Architecture · v1.0</span>
+  <span>Owner · Design + Product · Internal</span>
+</footer>
+
+<script>
+  // Active TOC link — set based on which section's top is nearest the
+  // viewport top. Cheap scroll listener; bounded by section count.
+  const links = document.querySelectorAll('.toc a');
+  const targets = Array.from(links).map(a => document.querySelector(a.getAttribute('href')));
+  function updateActive() {
+    let best = 0, bestDist = Infinity;
+    const probe = 100;
+    targets.forEach((t, i) => {
+      if (!t) return;
+      const d = Math.abs(t.getBoundingClientRect().top - probe);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    links.forEach((a, i) => a.classList.toggle('active', i === best));
+  }
+  updateActive();
+  window.addEventListener('scroll', updateActive, { passive: true });
+  window.addEventListener('resize', updateActive);
+
+  // Smooth-scroll TOC links
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href');
+    const el = document.querySelector(id);
+    if (!el) return;
+    e.preventDefault();
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24, behavior: 'smooth' });
+    history.replaceState(null, '', id);
+  }));
+</script>
+
+<script>
+  // Auto-trigger the print dialog once fonts have loaded.
+  // The 500ms cushion guards against late layout shifts from the
+  // sticky-TOC active-link script and any font-fallback reflow.
+  (async () => {
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 500));
+    window.print();
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "@lexora/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lexora Daily web + marketing app. Placeholder until Phase C scaffolds Next.js — no source, no dependencies in Phase B."
+}

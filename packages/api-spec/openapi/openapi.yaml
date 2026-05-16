@@ -1,0 +1,140 @@
+openapi: 3.1.0
+info:
+  title: Lexora Daily API
+  version: 0.1.0
+  description: |
+    Lexora Daily public + admin API.
+
+    URL-versioned at `/api/v1`. The `/admin/*` surface is the integration
+    boundary for Lunexa Admin — Lunexa Admin must call these endpoints
+    rather than connect to the Lexora database directly (see
+    `docs/SOURCE_OF_TRUTH.md` §3 → Admin boundary).
+
+    Phase B exposes health endpoints only. Business endpoints land in
+    Phase E onward.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: /api/v1
+    description: Versioned API root.
+tags:
+  - name: health
+    description: Liveness and readiness checks.
+  - name: admin
+    description: Admin-surface endpoints consumed by Lunexa Admin.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [health]
+      summary: Public liveness check.
+      description: Returns the API's runtime status. Always public, never rate-limited beyond global defaults.
+      security: []
+      responses:
+        '200':
+          description: Service is reachable. Body reflects current status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          description: Rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service is degraded or unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/health:
+    get:
+      operationId: getAdminHealth
+      tags: [admin, health]
+      summary: Admin-surface liveness check.
+      description: |
+        Admin-equivalent of `/health`. Placeholder route — auth gating
+        is not enforced in Phase B; it will be added in Phase G when
+        the admin API surface is built out.
+      security: []
+      responses:
+        '200':
+          description: Admin surface is reachable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          description: Rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Admin surface is degraded or unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access JWT (RS256). Issued by `/auth` flows (not yet implemented).
+        Access token TTL 15m; refresh token in httpOnly cookie.
+    guestHeaderAuth:
+      type: apiKey
+      in: header
+      name: X-Guest-Id
+      description: |
+        ULID identifying a guest session. Mutually exclusive with
+        bearerAuth on most endpoints.
+  schemas:
+    Status:
+      type: string
+      enum: [ok, degraded, down]
+      description: Coarse health status indicator.
+    HealthResponse:
+      type: object
+      required: [status, version, uptime, timestamp]
+      properties:
+        status:
+          $ref: '#/components/schemas/Status'
+        version:
+          type: string
+          description: Semantic version of the API process.
+          examples: ['0.1.0']
+        uptime:
+          type: number
+          description: Process uptime in seconds since boot.
+          minimum: 0
+        timestamp:
+          type: string
+          format: date-time
+          description: Server-side response timestamp, ISO 8601 / RFC 3339.
+      additionalProperties: false
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable machine-readable error identifier.
+          examples: ['INTERNAL_ERROR', 'NOT_FOUND', 'UNAUTHORIZED']
+        message:
+          type: string
+          description: Human-readable summary. Not localized in Phase B.
+        requestId:
+          type: string
+          description: Correlation ID echoed from the request.
+        details:
+          type: object
+          description: Optional structured context for the error.
+          additionalProperties: true
+      additionalProperties: false

@@ -1,0 +1,364 @@
+/* Lexora Daily — Phase 4D final implementation realism pass.
+   Layered after core-v4c.css.
+
+   Adds:
+   - Review unlock toast (one-time)
+   - Soft-cap sync-warning surface (replaces the hard modal at 50 words)
+   - Guest pill replacing the abstract dot
+   - Handoff doc styling (used by the canvas artboard) */
+
+/* ─── REVIEW · STARTER vs UNLOCKED ──────────────────── */
+.lex .rs4-unlock {
+  position: absolute;
+  top: 64px; left: 24px; right: 24px;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+  z-index: 40;
+  animation: lex-rise 280ms cubic-bezier(.2,.7,.3,1) both;
+}
+.lex .rs4-unlock-glyph {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--tint);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--on-tint);
+  flex-shrink: 0;
+}
+.lex .rs4-unlock-glyph svg { width: 12px; height: 12px; }
+.lex .rs4-unlock-t {
+  font: 600 13px 'Inter', system-ui;
+  letter-spacing: -0.005em;
+}
+.lex .rs4-unlock-s {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-style: italic;
+  font-size: 12.5px;
+  opacity: 0.7;
+  margin-left: 4px;
+}
+
+/* Starter mode hides the gesture rail */
+.lex .rs4.mode-starter .rs4-gesture-hints { display: none; }
+.lex .rs4.mode-starter .rs4-stack-card { cursor: default; }
+
+/* Starter front hint reads differently */
+.lex .rs4.mode-starter .rs4-hint .kbd { display: none; }
+
+/* ─── SOFT-CAP SYNC WARNING ──────────────────────────── */
+/* A semi-modal that *allows* saving but explains the consequence. */
+.lex .softcap {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--bg);
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  padding: 14px 26px 30px;
+  z-index: 9;
+  box-shadow: 0 -10px 32px rgba(0,0,0,0.16);
+}
+.lex .softcap-grab {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--line-strong);
+  margin: 0 auto 14px;
+}
+.lex .softcap-glyph-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.lex .softcap-glyph {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--bg-sunken);
+  color: var(--tint);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.lex .softcap-glyph svg { width: 14px; height: 14px; }
+.lex .softcap-eyebrow {
+  font: 600 10.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.lex .softcap-h {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--text);
+  margin: 4px 0 10px;
+}
+.lex .softcap-h em { font-style: italic; color: var(--tint); }
+.lex .softcap-p {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-mute);
+  letter-spacing: -0.005em;
+  margin: 0 0 18px;
+}
+.lex .softcap-storage {
+  padding: 14px;
+  background: var(--bg-sunken);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.lex .softcap-storage-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.lex .softcap-storage-row + .softcap-storage-row { margin-top: 8px; }
+.lex .softcap-storage-row .pip {
+  width: 6px; height: 6px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.lex .softcap-storage-row .pip.on  { background: var(--tint); }
+.lex .softcap-storage-row .pip.off { background: var(--text-soft); opacity: 0.4; }
+.lex .softcap-storage-row .lbl { flex: 1; }
+.lex .softcap-storage-row .v {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-mute);
+  letter-spacing: 0.04em;
+}
+.lex .softcap-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* ─── HOME · GUEST PILL ─────────────────────────────── */
+.lex .guest-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px 6px 8px;
+  border-radius: 100px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  font: 600 11.5px 'Inter', system-ui;
+  letter-spacing: 0.02em;
+  color: var(--text-mute);
+}
+.lex .guest-pill-glyph {
+  width: 14px; height: 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-soft);
+}
+.lex .guest-pill-glyph svg { width: 13px; height: 13px; }
+
+/* ─── HANDOFF DOC ───────────────────────────────────── */
+.lex .handoff {
+  height: 100%;
+  overflow: auto;
+  padding: 48px 56px 56px;
+  background: #FBFAF8;
+  color: #161318;
+  font-family: 'Inter', system-ui;
+}
+.lex .handoff-brand {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 36px;
+}
+.lex .handoff-mark {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: #161318;
+}
+.lex .handoff-mark::after {
+  content: '';
+  display: inline-block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #06B6D4;
+  margin-left: 2px;
+  transform: translateY(-10px);
+}
+.lex .handoff-id {
+  font: 600 10.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6B6770;
+}
+.lex .handoff-h {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0 0 12px;
+}
+.lex .handoff-h em { font-style: italic; color: #5B21B6; }
+.lex .handoff-deck {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #6B6770;
+  max-width: 60ch;
+  margin: 0 0 36px;
+}
+
+.lex .handoff-section {
+  margin-top: 38px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(22, 19, 24, 0.10);
+}
+.lex .handoff-section-l {
+  font: 600 10.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5B21B6;
+  margin-bottom: 6px;
+}
+.lex .handoff-section-h {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+.lex .handoff-section-p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #6B6770;
+  max-width: 64ch;
+  margin: 0 0 16px;
+}
+
+.lex .handoff-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+.lex .handoff-table th,
+.lex .handoff-table td {
+  text-align: left;
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(22, 19, 24, 0.08);
+}
+.lex .handoff-table th {
+  font: 600 10px 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6B6770;
+  background: rgba(91, 33, 182, 0.04);
+  border-bottom: 1px solid rgba(91, 33, 182, 0.18);
+}
+.lex .handoff-table td {
+  color: #161318;
+  letter-spacing: -0.005em;
+}
+.lex .handoff-table td.mono,
+.lex .handoff-table td .mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: #5B21B6;
+}
+.lex .handoff-table td .secondary {
+  color: #6B6770;
+  font-size: 11.5px;
+  margin-top: 2px;
+  display: block;
+}
+
+.lex .handoff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.lex .handoff-card {
+  padding: 14px 16px;
+  border: 1px solid rgba(22, 19, 24, 0.10);
+  border-radius: 12px;
+  background: #fff;
+}
+.lex .handoff-card-l {
+  font: 600 9.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6B6770;
+}
+.lex .handoff-card-h {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  margin: 4px 0 6px;
+}
+.lex .handoff-card-p {
+  font-size: 12.5px;
+  color: #6B6770;
+  line-height: 1.5;
+  margin: 0;
+}
+.lex .handoff-card-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #5B21B6;
+  background: rgba(91, 33, 182, 0.06);
+  border-radius: 4px;
+  padding: 1px 5px;
+  letter-spacing: 0;
+}
+
+/* Code block for the structured rich-text example */
+.lex .handoff-code {
+  margin: 12px 0 0;
+  padding: 16px 18px;
+  background: #161318;
+  color: #F4F2F7;
+  border-radius: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+.lex .handoff-code .k { color: #06B6D4; }
+.lex .handoff-code .s { color: #B2ADBC; }
+.lex .handoff-code .c { color: #6B6776; font-style: italic; }
+
+/* State machine diagram — small arrow row */
+.lex .handoff-fsm {
+  display: flex; align-items: stretch; gap: 0;
+  margin: 16px 0 0;
+}
+.lex .handoff-fsm-node {
+  flex: 1;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid rgba(22, 19, 24, 0.10);
+  border-radius: 10px;
+  text-align: center;
+}
+.lex .handoff-fsm-node-l {
+  font: 600 9.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5B21B6;
+}
+.lex .handoff-fsm-node-h {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  margin: 4px 0 2px;
+}
+.lex .handoff-fsm-node-s {
+  font-size: 11px;
+  color: #6B6770;
+}
+.lex .handoff-fsm-arrow {
+  align-self: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: #5B21B6;
+  padding: 0 8px;
+}

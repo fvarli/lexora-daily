@@ -1,0 +1,7 @@
+packages:
+  - "apps/api"
+  - "apps/web"
+  - "apps/worker"
+  - "packages/api-spec"
+  - "packages/shared"
+  - "packages/tokens"
